@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saloon Nera · Randevu Paneli</title>
+<style>
+  :root{--bg:#f7f7f8;--card:#fff;--ink:#17171c;--muted:#8d8d98;--line:#ececf0;--brand:#c33ef0;--brand-s:#f6e7fd}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Inter","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:13px;-webkit-font-smoothing:antialiased}
+  .app{display:grid;grid-template-columns:210px 1fr 320px;height:100vh}
+  /* sol menü */
+  .side{background:var(--card);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+  .loc{display:flex;align-items:center;gap:8px;padding:4px 6px 12px}
+  .loc .lg{width:28px;height:28px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px}
+  .loc b{font-size:13px}
+  .s-search{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:9px;padding:8px 10px;color:var(--muted);margin-bottom:8px;font-size:12px}
+  .grp{font-size:10.5px;color:var(--muted);padding:12px 8px 4px}
+  .side a{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:9px;color:#43434d;text-decoration:none;cursor:pointer}
+  .side a.on{background:var(--bg);color:var(--ink);font-weight:600}
+  .side .foot{margin-top:auto;display:flex;gap:6px}
+  .side .foot button{flex:1;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px;font-size:12px;cursor:pointer}
+  /* orta */
+  .mid{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+  .head{padding:16px 20px 0}
+  .head h1{font-size:19px;font-weight:700;letter-spacing:-.3px}
+  .toolbar{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 11px;font-size:12px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+  .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:2px}
+  .seg button{border:0;background:none;padding:5px 11px;border-radius:7px;font-size:12px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06);font-weight:600}
+  .sp{flex:1}
+  .primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 20px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .kpi small{color:var(--muted)}.kpi .v{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+  .kpi b{font-size:22px;letter-spacing:-.5px}.kpi em{font-style:normal;font-size:11px;font-weight:700;color:#1fa463}
+  .kpi em.dn{color:#e5484d}
+  /* takvim */
+  .cal{flex:1;margin:0 20px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;position:relative}
+  .grid{display:grid;grid-template-columns:54px repeat(6,minmax(120px,1fr));min-width:780px;position:relative}
+  .dh{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid var(--line);padding:10px 10px;font-size:12px;display:flex;align-items:center;gap:8px}
+  .dh b{font-size:17px;font-weight:700}.dh small{display:block;color:var(--muted);font-size:10.5px}
+  .dh.today b{background:var(--brand);color:#fff;border-radius:8px;padding:1px 7px}
+  .tc{font-size:10.5px;color:var(--muted);text-align:right;padding:4px 8px 0 0;height:64px;border-bottom:1px dashed var(--line)}
+  .col{position:relative;border-left:1px solid var(--line)}
+  .col .slot{height:64px;border-bottom:1px dashed var(--line);cursor:copy}
+  .col .slot:hover{background:#fbf7fd}
+  .ev{position:absolute;left:4px;right:4px;border-radius:9px;padding:6px 8px;font-size:11px;line-height:1.3;cursor:pointer;overflow:hidden;border-left:3px solid;transition:transform .12s, box-shadow .12s}
+  .ev:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(0,0,0,.08)}
+  .ev.sel{outline:2px solid var(--ink);outline-offset:1px}
+  .ev b{display:block;font-size:11.5px}.ev span{color:rgba(0,0,0,.55)}
+  .ev .who{display:flex;align-items:center;gap:5px;margin-top:4px}.ev .who img{width:16px;height:16px;border-radius:50%;object-fit:cover}
+  .c1{background:#fde7ef;border-color:#ec5e94}.c2{background:#e6f6ee;border-color:#36b27a}.c3{background:#fbf0dc;border-color:#e3a33a}.c4{background:#eae9fd;border-color:#6b63e8}.c5{background:#f4e3fc;border-color:#c33ef0}
+  .now{position:absolute;left:54px;right:0;height:2px;background:var(--brand);z-index:2}
+  .now:before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--brand)}
+  /* sağ panel */
+  .right{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto}
+  .rtag{margin:14px 14px 0;background:var(--brand);color:#fff;border-radius:10px;padding:8px 12px;font-weight:600;font-size:12px;display:flex;justify-content:space-between}
+  .rsec{padding:14px 16px;border-bottom:1px solid var(--line)}
+  .person{display:flex;align-items:center;gap:10px}
+  .person img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+  .person b{font-size:14px;display:block}.person small{color:var(--muted)}
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .meta div{background:var(--bg);border-radius:10px;padding:9px 10px}.meta small{color:var(--muted);font-size:10.5px}.meta b{display:block;margin-top:2px;font-size:12.5px}
+  .acts{display:flex;gap:6px;margin-top:12px}
+  .acts button{flex:1}
+  .rsec h4{font-size:12.5px;margin-bottom:10px;display:flex;justify-content:space-between}
+  .svc{display:flex;align-items:center;gap:10px;padding:8px 0}
+  .svc .ic{width:34px;height:34px;border-radius:10px;background:var(--brand-s);display:grid;place-items:center}
+  .svc .t{flex:1}.svc .t small{color:var(--muted);display:block}
+  .staff{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .staff img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+  .sum div{display:flex;justify-content:space-between;padding:5px 0;color:#55555f}
+  .sum .tot{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;color:var(--ink);font-weight:700;font-size:15px}
+  .paid{display:inline-flex;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#e6f6ee;color:#1fa463}
+  .paid.no{background:#fbf0dc;color:#b37812}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(15,15,20,.35);display:none;place-items:center;z-index:50}
+  .modal.open{display:grid}
+  .box{background:#fff;border-radius:16px;width:380px;padding:18px;display:flex;flex-direction:column;gap:10px}
+  .box h3{font-size:16px}
+  .box label{font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  .box input,.box select{border:1px solid var(--line);border-radius:9px;padding:9px;font-size:13px;font-family:inherit;color:var(--ink)}
+  .box .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;transition:transform .3s;z-index:60}
+  .toast.show{transform:translate(-50%,0)}
+  @media(max-width:1180px){.app{grid-template-columns:64px 1fr 300px}.side .lbl,.side .grp,.s-search,.loc b,.side .foot{display:none}.side a{justify-content:center}}
+  @media(max-width:900px){.app{grid-template-columns:1fr;height:auto}.side{display:none}.right{border-left:0}.cal{max-height:70vh}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="loc"><span class="lg">N</span><b>Saloon Nera · Moda</b></div>
+    <div class="s-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Ara <span style="margin-left:auto">⌘K</span></div>
+    <a><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9Z"/></svg><span class="lbl">Ana sayfa</span></a>
+    <div class="grp">YÖNETİM</div>
+    <a class="on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">Randevular</span></a>
+    <a><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9M10 19V5M16 19v-7"/></svg><span class="lbl">Satışlar</span></a>
+    <a><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/></svg><span class="lbl">Müşteriler</span></a>
+    <a><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/></svg><span class="lbl">Raporlar</span></a>
+    <div class="grp">KATALOG</div>
+    <a><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg><span class="lbl">Hizmetler</span></a>
+    <a><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/></svg><span class="lbl">Ürünler</span></a>
+    <a><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span class="lbl">Paketler</span></a>
+    <div class="grp">EKİP</div>
+    <a><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6"/></svg><span class="lbl">Personel</span></a>
+    <a><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1ZM16 9a4 4 0 0 1 0 6"/></svg><span class="lbl">Kampanyalar</span></a>
+    <div class="foot"><button>Davet et</button><button>Yardım</button></div>
+  </aside>
+
+  <section class="mid">
+    <div class="head">
+      <h1>Randevular</h1>
+      <div class="toolbar">
+        <button class="btn" id="today">Bugün</button>
+        <button class="btn" id="prev">‹</button><button class="btn" id="next">›</button>
+        <b id="range" style="font-size:13px;margin:0 4px"></b>
+        <div class="seg" id="view"><button>Gün</button><button class="on">Hafta</button><button>Ay</button></div>
+        <span class="sp"></span>
+        <select class="btn" id="staffF"><option value="all">Tüm personel</option><option value="deniz">Deniz (Stilist)</option><option value="kaan">Kaan (Berber)</option></select>
+        <button class="btn primary" id="newBtn">+ Yeni randevu</button>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><small>Bu haftaki randevu</small><div class="v"><b id="k1">0</b><em>▲ 12%</em></div></div>
+      <div class="kpi"><small>Doluluk oranı</small><div class="v"><b id="k2">0%</b><em>▲ 6%</em></div></div>
+      <div class="kpi"><small>Gelmeyen müşteri</small><div class="v"><b>2</b><em class="dn">▼ 1</em></div></div>
+    </div>
+    <div class="cal" id="cal"><div class="grid" id="grid"></div></div>
+  </section>
+
+  <aside class="right" id="right"></aside>
+</div>
+
+<div class="modal" id="modal"><div class="box">
+  <h3>Yeni randevu</h3>
+  <label>Müşteri<input id="f-name" placeholder="Ad Soyad" value="Zeynep Kaya"></label>
+  <label>Hizmet<select id="f-svc"></select></label>
+  <div class="two"><label>Gün<select id="f-day"></select></label><label>Saat<select id="f-hour"></select></label></div>
+  <label>Personel<select id="f-staff"><option value="deniz">Deniz (Stilist)</option><option value="kaan">Kaan (Berber)</option></select></label>
+  <div class="row"><button class="btn" id="f-cancel">Vazgeç</button><button class="btn primary" id="f-save">Kaydet</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const H0=9,H1=19,ROW=64;
+const STAFF={deniz:{n:"Deniz",r:"Stilist",img:"stil_deniz"},kaan:{n:"Kaan",r:"Berber",img:"berber_kaan"}};
+const SVC=[
+ {n:"Kesim & Fön",d:45,p:650,c:"c1"},{n:"Sakal Tıraşı",d:30,p:350,c:"c2"},{n:"Saç Boyama",d:120,p:2400,c:"c5"},
+ {n:"Keratin Bakım",d:90,p:1900,c:"c4"},{n:"Erkek Kesim",d:45,p:500,c:"c3"},{n:"Gelin Saçı Prova",d:60,p:1500,c:"c1"}];
+const CUS=[["mus_zeynep","Zeynep Kaya"],["mus_emre","Emre Toprak"],["mus_ayten","Ayten Sezer"],["mus_hasan","Hasan Yıldız"],["resepsiyon_ece","Ece Bulut"],["dr_elif","Elif Demir"],["dr_murat","Murat Aksoy"]];
+const DAYN=["Pzt","Sal","Çar","Per","Cum","Cmt"];
+let week=0,staffF="all",selId=null;
+let EV=[
+ [0,9.5,1,0,"deniz",1],[0,11,0,4,"deniz",1],[0,13,4,1,"kaan",0],[0,15,2,2,"deniz",1],
+ [1,10,5,6,"kaan",1],[1,12,3,0,"deniz",1],[1,14.5,1,3,"kaan",0],[1,16,0,5,"deniz",1],
+ [2,9,2,5,"deniz",1],[2,11.5,4,1,"kaan",1],[2,14,5,2,"deniz",0],[2,16.5,1,6,"kaan",1],
+ [3,10,3,4,"deniz",1],[3,13,0,3,"kaan",1],[3,15,4,0,"kaan",0],
+ [4,9.5,0,2,"deniz",1],[4,11,2,1,"deniz",0],[4,14,1,6,"kaan",1],[4,16,3,5,"deniz",1],
+ [5,10,5,0,"deniz",1],[5,12,4,3,"kaan",1],[5,13.5,0,4,"kaan",1],[5,15,2,6,"deniz",0]
+].map((e,i)=>({id:i+1,day:e[0],h:e[1],svc:e[2],cus:e[3],staff:e[4],paid:!!e[5]}));
+const $=s=>document.querySelector(s),fmt=n=>n.toLocaleString("tr-TR")+" ₺";
+const hhmm=h=>String(Math.floor(h)).padStart(2,"0")+":"+(h%1?"30":"00");
+function monday(){const d=new Date(2026,11,7);d.setDate(d.getDate()+week*7);return d}
+const MON=["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+function render(){
+  const m=monday(),days=[...Array(6)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return d});
+  $("#range").textContent=`${days[0].getDate()} – ${days[5].getDate()} ${MON[days[5].getMonth()]} 2026`;
+  let g=`<div class="dh" style="justify-content:flex-end;color:#8d8d98">GMT+3</div>`;
+  days.forEach((d,i)=>{const today=week==0&&i==4;g+=`<div class="dh ${today?"today":""}"><b>${d.getDate()}</b><div>${DAYN[i]}<small>${countDay(i)} randevu</small></div></div>`});
+  for(let h=H0;h<H1;h++){g+=`<div class="tc" style="grid-row:${h-H0+2};grid-column:1">${hhmm(h)}</div>`}
+  days.forEach((d,i)=>{let c=`<div class="col" style="grid-row:2 / span ${H1-H0};grid-column:${i+2}">`;
+    for(let h=H0;h<H1;h++)c+=`<div class="slot" data-d="${i}" data-h="${h}"></div>`;
+    list().filter(e=>e.day==i).forEach(e=>{const s=SVC[e.svc],top=(e.h-H0)*ROW+2,hgt=Math.max(s.d/60*ROW-4,34),cu=CUS[e.cus];
+      c+=`<div class="ev ${s.c} ${selId==e.id?"sel":""}" data-id="${e.id}" style="top:${top}px;height:${hgt}px"><span>${hhmm(e.h)} – ${hhmm(e.h+s.d/60)}</span><b>${s.n}</b>${hgt>48?`<div class="who"><img src="img/${cu[0]}.jpg" alt="">${cu[1]}</div>`:""}</div>`});
+    c+=`</div>`;g+=c});
+  $("#grid").innerHTML=g;
+  if(week==0){const n=document.createElement("div");n.className="now";n.style.top=(46+(14.4-H0)*ROW)+"px";$("#grid").appendChild(n)}
+  const all=list();$("#k1").textContent=all.length;$("#k2").textContent=Math.min(99,Math.round(all.reduce((a,e)=>a+SVC[e.svc].d,0)/(6*10*60*2)*100*1.9))+"%";
+  side();
+}
+function list(){return (week==0?EV:EV.filter(e=>(e.id+week)%3)).filter(e=>staffF=="all"||e.staff==staffF)}
+function countDay(i){return list().filter(e=>e.day==i).length}
+function side(){
+  const e=EV.find(x=>x.id==selId)||list()[0];if(!e){$("#right").innerHTML="";return}selId=e.id;
+  const s=SVC[e.svc],cu=CUS[e.cus],st=STAFF[e.staff],m=monday();const d=new Date(m);d.setDate(m.getDate()+e.day);
+  const kdv=Math.round(s.p*.2/1.2);
+  $("#right").innerHTML=`<div class="rtag"><span>Randevu onaylandı</span><span>#${2400+e.id}</span></div>
+  <div class="rsec"><div class="person"><img src="img/${cu[0]}.jpg" alt=""><div><b>${cu[1]}</b><small>+90 5•• ••• ${String(10+e.cus*7).padStart(2,"0")} ${String(40+e.id).slice(-2)} · Düzenli müşteri</small></div></div>
+   <div class="meta"><div><small>Tarih</small><b>${d.getDate()} ${MON[d.getMonth()]}, ${DAYN[e.day]}</b></div><div><small>Saat</small><b>${hhmm(e.h)} – ${hhmm(e.h+s.d/60)}</b></div></div>
+   <div class="acts"><button class="btn" id="a-move">Ertele</button><button class="btn" id="a-msg">SMS gönder</button><button class="btn" id="a-del" style="color:#e5484d">İptal</button></div></div>
+  <div class="rsec"><h4>Hizmet <span style="color:#8d8d98;font-weight:400">${s.d} dk</span></h4>
+   <div class="svc"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c33ef0" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span><div class="t"><b>${s.n}</b><small>${st.n} ile</small></div><b>${fmt(s.p)}</b></div>
+   <div class="staff"><img src="img/${st.img}.jpg" alt=""><div><b style="font-size:12px">${st.n}</b><div style="color:#8d8d98;font-size:11px">${st.r}</div></div></div></div>
+  <div class="rsec"><h4>Notlar</h4><div style="color:#55555f;line-height:1.5">${e.cus%2?"Hassas saç derisi, amonyaksız ürün tercih ediyor.":"Bir önceki randevuda 7.1 küllü kahve kullanıldı."}</div></div>
+  <div class="rsec sum"><h4>Ödeme özeti <span class="paid ${e.paid?"":"no"}">${e.paid?"Ödendi":"Salonda ödenecek"}</span></h4>
+   <div><span>Ara toplam</span><span>${fmt(s.p-kdv)}</span></div><div><span>KDV (%20)</span><span>${fmt(kdv)}</span></div><div><span>İndirim</span><span>0 ₺</span></div>
+   <div class="tot"><span>Toplam</span><span>${fmt(s.p)}</span></div></div>`;
+  $("#a-del").onclick=()=>{EV=EV.filter(x=>x.id!=e.id);selId=null;render();toast("Randevu iptal edildi")};
+  $("#a-msg").onclick=()=>toast(`${cu[1]} için hatırlatma SMS'i sıraya alındı`);
+  $("#a-move").onclick=()=>{e.day=Math.min(5,e.day+1);render();toast("Randevu ertesi güne taşındı")};
+}
+function toast(m){$("#toast").textContent=m;$("#toast").classList.add("show");setTimeout(()=>$("#toast").classList.remove("show"),1800)}
+$("#grid").onclick=ev=>{const e=ev.target.closest(".ev");if(e){selId=+e.dataset.id;render();return}const s=ev.target.closest(".slot");if(s)openModal(+s.dataset.d,+s.dataset.h)};
+function openModal(d=0,h=10){
+  $("#f-svc").innerHTML=SVC.map((s,i)=>`<option value="${i}">${s.n} · ${s.d} dk · ${fmt(s.p)}</option>`).join("");
+  $("#f-day").innerHTML=DAYN.map((n,i)=>`<option value="${i}" ${i==d?"selected":""}>${n}</option>`).join("");
+  $("#f-hour").innerHTML=[...Array((H1-H0)*2)].map((_,i)=>{const h2=H0+i/2;return `<option value="${h2}" ${h2==h?"selected":""}>${hhmm(h2)}</option>`}).join("");
+  $("#modal").classList.add("open");
+}
+$("#newBtn").onclick=()=>openModal();$("#f-cancel").onclick=()=>$("#modal").classList.remove("open");
+$("#f-save").onclick=()=>{const name=$("#f-name").value.trim()||"Yeni müşteri";let ci=CUS.findIndex(c=>c[1]==name);if(ci<0){CUS.push(["mus_emre",name]);ci=CUS.length-1}
+  const n={id:Math.max(...EV.map(e=>e.id))+1,day:+$("#f-day").value,h:+$("#f-hour").value,svc:+$("#f-svc").value,cus:ci,staff:$("#f-staff").value,paid:false};
+  EV.push(n);selId=n.id;week=0;$("#modal").classList.remove("open");render();toast("Randevu oluşturuldu, müşteriye SMS gönderildi")};
+$("#prev").onclick=()=>{week--;selId=null;render()};$("#next").onclick=()=>{week++;selId=null;render()};$("#today").onclick=()=>{week=0;render()};
+$("#staffF").onchange=e=>{staffF=e.target.value;selId=null;render()};
+$("#view").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.textContent!="Hafta")toast("Demo: hafta görünümü etkin");};
+document.addEventListener("keydown",e=>{if(e.key=="Escape")$("#modal").classList.remove("open")});
+render();
+</script>
+</body>
+</html>

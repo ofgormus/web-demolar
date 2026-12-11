@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lokanta Mira · Dijital Menü</title>
+<style>
+  :root{--bg:#f4f3f1;--card:#fff;--ink:#141414;--muted:#8b8b8b;--line:#ececec;--soft:#f6f6f5}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .device{max-width:760px;margin:0 auto;min-height:100vh;background:var(--card);display:flex;flex-direction:column}
+  @media(min-width:800px){body{padding:28px 0}.device{min-height:calc(100vh - 56px);border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.08);overflow:hidden}}
+
+  /* üst bar */
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px}
+  .back{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer}
+  .logo{font-weight:800;font-size:19px;letter-spacing:-.4px}
+  .logo sup{font-size:9px;font-weight:600;margin-left:1px}
+  .iconbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;position:relative}
+  .iconbtn .badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--ink);color:#fff;font-size:10px;font-weight:700;display:none;place-items:center;padding:0 5px}
+
+  .layout{flex:1;display:flex;min-height:0}
+  /* kategori rayı */
+  .rail{flex:0 0 112px;border-right:1px solid var(--line);padding:6px 10px 20px;overflow-y:auto}
+  .rail small{display:block;font-size:10.5px;color:var(--muted);padding:10px 8px 8px}
+  .rail button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;background:none;font-size:13px;color:#3a3a3a;padding:9px 10px;border-radius:10px;cursor:pointer;margin-bottom:2px}
+  .rail button span{font-size:10px;color:#b5b5b5}
+  .rail button.on{background:var(--ink);color:#fff}.rail button.on span{color:#9a9a9a}
+
+  .content{flex:1;min-width:0;padding:6px 18px 110px;overflow-y:auto}
+  h1{font-size:clamp(24px,5.4vw,34px);line-height:1.08;letter-spacing:-1px;font-weight:800;margin:8px 0 16px;max-width:420px}
+  .search{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:16px}
+  .search input{border:0;background:none;outline:none;font-size:14px;width:100%}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 14px}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .card{cursor:pointer}
+  .ph{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:var(--soft)}
+  .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+  .card:hover .ph img{transform:scale(1.05)}
+  .fav{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;border:0;cursor:pointer}
+  .fav.on svg{fill:#141414}
+  .chip{position:absolute;left:8px;bottom:8px;font-size:10px;font-weight:700;background:#fff;padding:4px 8px;border-radius:999px}
+  .card h3{font-size:12.5px;font-weight:600;margin-top:9px;line-height:1.3}
+  .card .pr{font-size:13px;font-weight:700;margin-top:3px}
+  .empty{color:var(--muted);font-size:14px;padding:40px 0;display:none}
+
+  /* detay */
+  .detail{position:fixed;inset:0;z-index:30;display:flex;justify-content:center;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+  .detail.open{opacity:1;pointer-events:auto}
+  .dpanel{width:100%;max-width:760px;background:#fff;overflow-y:auto;transform:translateY(30px);transition:transform .3s;display:flex;flex-direction:column}
+  .detail.open .dpanel{transform:none}
+  @media(min-width:800px){.dpanel{margin:28px 0;border-radius:28px}}
+  .dhero{position:relative;aspect-ratio:4/3.4;background:var(--soft)}
+  .dhero img{width:100%;height:100%;object-fit:cover}
+  .dtop{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between}
+  .dtop .iconbtn{border:0;background:rgba(255,255,255,.95)}
+  .dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
+  .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.6)}.dots i:first-child{background:#fff;width:16px;border-radius:3px}
+  .dbody{padding:22px 22px 30px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .dcat{font-size:12px;color:var(--muted)}
+  .dbody h2{font-size:30px;letter-spacing:-.8px;line-height:1.05;font-weight:800;max-width:380px}
+  .dbody p{font-size:14px;color:#5d5d5d;line-height:1.55;max-width:460px}
+  .facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .facts span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:#444}
+  .dfoot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:18px}
+  .qty{display:flex;align-items:center;gap:14px;font-weight:700}
+  .qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer}
+  .addbtn{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:8px 8px 8px 20px;font-size:15px;font-weight:700;cursor:pointer}
+  .addbtn i{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;color:#141414;font-size:20px}
+
+  .cart{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);width:calc(100% - 32px);max-width:520px;background:var(--ink);color:#fff;border-radius:18px;padding:12px 12px 12px 18px;display:flex;align-items:center;justify-content:space-between;z-index:20;transition:transform .3s}
+  .cart.show{transform:translate(-50%,0)}
+  .cart .l{font-size:13px;opacity:.75}.cart .s{font-size:17px;font-weight:800}
+  .cart button{background:#fff;color:#141414;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}
+  .toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-80px);background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.08);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;z-index:40;transition:transform .3s}
+  .toast.show{transform:translate(-50%,0)}
+  @media(max-width:420px){.rail{flex-basis:92px;padding:6px 6px}.rail button{font-size:12px;padding:8px}.content{padding:6px 12px 110px}}
+</style>
+</head>
+<body>
+<div class="device">
+  <div class="bar">
+    <button class="back" id="langbtn" title="Dil">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
+      <span id="langlbl">EN</span>
+    </button>
+    <div class="logo">Mira<sup>®</sup></div>
+    <button class="iconbtn" id="cartbtn" aria-label="Sepet">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="badge" id="badge">0</span>
+    </button>
+  </div>
+  <div class="layout">
+    <aside class="rail" id="rail"></aside>
+    <section class="content">
+      <h1 id="title">Bugün canınız ne çekiyor?</h1>
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b8b8b" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Yemek ara" autocomplete="off">
+      </label>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty"></div>
+    </section>
+  </div>
+</div>
+
+<div class="detail" id="detail">
+  <div class="dpanel">
+    <div class="dhero">
+      <img id="d-img" alt="">
+      <div class="dtop">
+        <button class="iconbtn" id="d-close" aria-label="Kapat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button class="iconbtn" id="d-fav" aria-label="Favori"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></button>
+      </div>
+      <div class="dots"><i></i><i></i><i></i></div>
+    </div>
+    <div class="dbody">
+      <div class="dcat" id="d-cat"></div>
+      <h2 id="d-name"></h2>
+      <p id="d-desc"></p>
+      <div class="facts" id="d-facts"></div>
+      <div class="dfoot">
+        <div class="qty"><button id="minus">−</button><span id="n">1</span><button id="plus">+</button></div>
+        <button class="addbtn" id="d-add"><span id="d-price"></span><i>+</i></button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="cart" id="cart"><div><div class="l" id="c-l">Sepetiniz</div><div class="s" id="c-s">0 ₺</div></div><button id="c-b">Garsona gönder</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const I18N={
+ tr:{title:"Bugün canınız ne çekiyor?",search:"Yemek ara",menu:"Menü",all:"Tümü",empty:"Aramanıza uygun yemek yok.",cart:"Sepetiniz",send:"Garsona gönder",sent:"Siparişiniz garsona iletildi",added:"Sepete eklendi",kcal:"kcal",min:"dk",veg:"Vejetaryen",chef:"Şefin önerisi",lang:"EN"},
+ en:{title:"What are you craving today?",search:"Search dishes",menu:"Menu",all:"All",empty:"No dishes match your search.",cart:"Your order",send:"Send to waiter",sent:"Your order was sent to the waiter",added:"Added to order",kcal:"kcal",min:"min",veg:"Vegetarian",chef:"Chef's pick",lang:"TR"}
+};
+const CATS=[{id:"bas",tr:"Başlangıç",en:"Starters"},{id:"ana",tr:"Ana yemek",en:"Mains"},{id:"tat",tr:"Tatlı",en:"Desserts"}];
+const D=[
+ {img:"mercimek",c:"bas",tr:"Mercimek Çorbası",en:"Red Lentil Soup",dt:"Kırmızı mercimek, tereyağında kızdırılmış pul biber ve limon ile.",de:"Red lentils finished with chili butter and lemon.",p:120,k:240,m:5,t:["veg"]},
+ {img:"pacanga",c:"bas",tr:"Paçanga Böreği",en:"Pastırma Filo Rolls",dt:"Kaşar ve pastırma ile sarılmış çıtır yufka.",de:"Crispy filo rolled with kashar cheese and pastırma.",p:210,k:410,m:10,t:["chef"]},
+ {img:"patlican",c:"bas",tr:"Közlenmiş Patlıcan",en:"Smoked Eggplant",dt:"Odun ateşinde közlenmiş patlıcan, süzme yoğurt ve ceviz.",de:"Fire-roasted eggplant, strained yogurt and walnuts.",p:180,k:260,m:8,t:["veg"]},
+ {img:"hunkar",c:"ana",tr:"Hünkâr Beğendi",en:"Sultan's Delight",dt:"Ağır ateşte pişmiş kuzu, közlenmiş patlıcanlı beğendi üzerinde.",de:"Slow-cooked lamb over smoky eggplant béchamel.",p:420,k:680,m:15,t:["chef"]},
+ {img:"fasulye",c:"ana",tr:"Etli Kuru Fasulye",en:"White Beans & Beef",dt:"Dana kuşbaşı ile kuru fasulye, tereyağlı pilav eşliğinde.",de:"Beef and white bean stew with butter pilaf.",p:290,k:620,m:10,t:[]},
+ {img:"dolma",c:"ana",tr:"Zeytinyağlı Biber Dolması",en:"Stuffed Peppers",dt:"Kuş üzümü ve dolmalık fıstıklı pirinç ile.",de:"Peppers stuffed with rice, currants and pine nuts.",p:240,k:380,m:8,t:["veg"]},
+ {img:"levrek",c:"ana",tr:"Levrek Buğulama",en:"Steamed Sea Bass",dt:"Domates, biber ve defne yaprağı ile buğulanmış levrek.",de:"Sea bass steamed with tomato, pepper and bay leaf.",p:460,k:430,m:20,t:[]},
+ {img:"sutlac",c:"tat",tr:"Fırın Sütlaç",en:"Baked Rice Pudding",dt:"Toprak kapta pişirilmiş, üstü kızarmış.",de:"Baked in a clay pot with a caramelised top.",p:140,k:320,m:3,t:["veg"]},
+ {img:"ayva",c:"tat",tr:"Ayva Tatlısı",en:"Quince Dessert",dt:"Kaymak ve Antep fıstığı ile.",de:"With clotted cream and pistachio.",p:170,k:390,m:3,t:["veg","chef"]}
+];
+let L="tr",cat="all",cur=null,n=1,cart=[],fav=new Set();
+const $=s=>document.querySelector(s),fmt=v=>v.toLocaleString("tr-TR")+" ₺";
+function rail(){
+  const t=I18N[L];
+  $("#rail").innerHTML=`<small>${t.menu}</small>`+[{id:"all",tr:t.all,en:t.all},...CATS].map(c=>{
+    const cnt=c.id=="all"?D.length:D.filter(d=>d.c==c.id).length;
+    return `<button data-c="${c.id}" class="${cat==c.id?"on":""}">${c[L]}<span>${cnt}</span></button>`}).join("");
+}
+function grid(){
+  const t=I18N[L],q=$("#q").value.trim().toLocaleLowerCase("tr");
+  const list=D.filter(d=>(cat=="all"||d.c==cat)&&(!q||(d.tr+" "+d.en+" "+d.dt).toLocaleLowerCase("tr").includes(q)));
+  $("#grid").innerHTML=list.map(d=>`<article class="card" data-i="${D.indexOf(d)}">
+    <div class="ph"><img src="img/${d.img}.jpg" alt="${d[L]}" loading="lazy">
+      <button class="fav ${fav.has(d.img)?"on":""}" data-f="${d.img}" aria-label="Favori"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></button>
+      ${d.t.includes("chef")?`<span class="chip">${t.chef}</span>`:""}</div>
+    <h3>${d[L]}</h3><div class="pr">${fmt(d.p)}</div></article>`).join("");
+  $("#empty").textContent=t.empty;$("#empty").style.display=list.length?"none":"block";
+}
+function texts(){const t=I18N[L];$("#title").textContent=t.title;$("#q").placeholder=t.search;$("#langlbl").textContent=t.lang;$("#c-l").textContent=t.cart;$("#c-b").textContent=t.send}
+function all(){texts();rail();grid()}
+function openD(i){
+  cur=D[i];n=1;const t=I18N[L];
+  $("#d-img").src=`img/${cur.img}.jpg`;$("#d-img").alt=cur[L];
+  $("#d-cat").textContent=CATS.find(c=>c.id==cur.c)[L];$("#d-name").textContent=cur[L];$("#d-desc").textContent=L=="tr"?cur.dt:cur.de;
+  $("#d-facts").innerHTML=[`${cur.k} ${t.kcal}`,`${cur.m} ${t.min}`,...cur.t.map(x=>x=="veg"?t.veg:t.chef)].map(x=>`<span>${x}</span>`).join("");
+  $("#d-fav").classList.toggle("fav",true);$("#d-fav").querySelector("svg").style.fill=fav.has(cur.img)?"#141414":"none";
+  upd();$("#detail").classList.add("open");
+}
+function upd(){$("#n").textContent=n;$("#d-price").textContent=fmt(cur.p*n)}
+const close=()=>$("#detail").classList.remove("open");
+function toast(m){$("#toast").textContent=m;$("#toast").classList.add("show");setTimeout(()=>$("#toast").classList.remove("show"),1600)}
+function refreshCart(){const c=cart.reduce((a,x)=>a+x.q,0),s=cart.reduce((a,x)=>a+x.q*x.p,0);$("#badge").textContent=c;$("#badge").style.display=c?"grid":"none";$("#c-s").textContent=`${c} · ${fmt(s)}`;$("#cart").classList.toggle("show",c>0)}
+$("#rail").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;rail();grid()};
+$("#grid").onclick=e=>{const f=e.target.closest(".fav");if(f){e.stopPropagation();fav.has(f.dataset.f)?fav.delete(f.dataset.f):fav.add(f.dataset.f);grid();return}const c=e.target.closest(".card");if(c)openD(+c.dataset.i)};
+$("#q").oninput=grid;
+$("#d-close").onclick=close;$("#detail").onclick=e=>{if(e.target.id=="detail")close()};
+$("#d-fav").onclick=()=>{fav.has(cur.img)?fav.delete(cur.img):fav.add(cur.img);$("#d-fav").querySelector("svg").style.fill=fav.has(cur.img)?"#141414":"none";grid()};
+$("#plus").onclick=()=>{n++;upd()};$("#minus").onclick=()=>{if(n>1){n--;upd()}};
+$("#d-add").onclick=()=>{const ex=cart.find(x=>x.img==cur.img);ex?ex.q+=n:cart.push({img:cur.img,p:cur.p,q:n});refreshCart();close();toast(I18N[L].added)};
+$("#c-b").onclick=()=>{cart=[];refreshCart();toast(I18N[L].sent)};
+$("#langbtn").onclick=()=>{L=L=="tr"?"en":"tr";document.documentElement.lang=L;all()};
+document.addEventListener("keydown",e=>{if(e.key=="Escape")close()});
+all();
+</script>
+</body>
+</html>
